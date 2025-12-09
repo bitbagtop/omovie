@@ -1,0 +1,61 @@
+DEPLOYMENT INSTRUCTIONS FOR OMOVIE PROJECT
+==========================================
+
+CORRECT SERVER STRUCTURE:
+-------------------------
+/home/serfttld/                          <- Project root (NOT web accessible)
+    ├── app/                             <- Symfony app folder
+    ├── bin/                             <- Console commands
+    ├── src/                             <- Source code
+    ├── vendor/                          <- Composer dependencies
+    ├── var/                             <- Cache, logs, sessions
+    └── composer.json
+
+/home/serfttld/public_html/              <- Web root (publicly accessible)
+    ├── index.php                        <- Main entry point
+    ├── app_dev.php                      <- Dev entry point
+    ├── .htaccess                        <- Apache config
+    ├── css/                             <- Stylesheets
+    ├── js/                              <- JavaScript files
+    ├── img/                             <- Images
+    ├── uploads/                         <- User uploads
+    └── bundles/                         <- Symfony bundles assets
+
+
+DEPLOYMENT STEPS:
+-----------------
+
+1. Upload the ENTIRE project to /home/serfttld/
+   - Upload: app, bin, src, vendor, var, composer.json, etc.
+   - Do NOT upload these to public_html
+
+2. The public_html folder contents should be moved to /home/serfttld/public_html/
+   - Only web-accessible files go here
+   - index.php, app_dev.php, .htaccess, css, js, img, uploads, etc.
+
+3. Set proper permissions:
+   chmod -R 755 /home/serfttld/var/cache
+   chmod -R 755 /home/serfttld/var/logs
+   chmod -R 755 /home/serfttld/var/sessions
+   chmod -R 755 /home/serfttld/public_html/uploads
+
+4. Clear Symfony cache:
+   php /home/serfttld/bin/console cache:clear --env=prod --no-debug
+
+5. Update parameters.yml if needed:
+   /home/serfttld/app/config/parameters.yml
+
+
+WHAT WAS FIXED:
+---------------
+- Updated index.php to explicitly load AppKernel.php
+- Updated app_dev.php to explicitly load AppKernel.php
+- Both files now correctly reference ../vendor/autoload.php and ../app/AppKernel.php
+
+
+IMPORTANT NOTES:
+----------------
+- NEVER put vendor/, app/, src/ folders in public_html (security risk!)
+- Only public_html folder contents should be web-accessible
+- The ../ paths in index.php go UP one level from public_html to find vendor and app folders
+- If you get 500 errors, check /home/serfttld/var/logs/prod.log for details
